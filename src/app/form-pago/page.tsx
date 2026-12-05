@@ -48,7 +48,11 @@ const MESES = [
   "diciembre",
 ];
 
-const ANIOS = ["2023", "2024", "2025", "2026"];
+// Años de cierre de negocio: desde 2023 hasta el año actual
+const ANIOS = Array.from(
+  { length: Math.max(new Date().getFullYear(), 2023) - 2023 + 1 },
+  (_, i) => String(2023 + i)
+);
 
 interface FormDataState {
   tipoNegocio: string;
@@ -74,7 +78,7 @@ const initialFormState: FormDataState = {
   conceptoPago: "Anticipo",
   asesor: "",
   mesCierreNegocio: currentMonth,
-  anioCierreNegocio: ANIOS.includes(currentYear) ? currentYear : "2026",
+  anioCierreNegocio: ANIOS.includes(currentYear) ? currentYear : ANIOS[ANIOS.length - 1],
 };
 
 const MAX_TOTAL_FILE_SIZE_BYTES = 4.2 * 1024 * 1024; // 4.2 MB (límite Vercel 4.5 MB)

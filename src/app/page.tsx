@@ -10,6 +10,9 @@ import MonthlySalesByFuenteChart from "@/components/MonthlySalesByFuenteChart";
 import Image from "next/image";
 import Link from "next/link";
 
+// Primer año con datos en la pestaña "ventas"; el selector llega hasta el año actual
+const FIRST_DATA_YEAR = 2025;
+
 export default function Home() {
   const [data, setData] = useState<SalesData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -302,8 +305,19 @@ export default function Home() {
                 onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
                 className="px-3 py-1 text-sm border border-gray-300 rounded-lg bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
               >
-                <option value={2025}>2025</option>
-                <option value={2026}>2026</option>
+                {Array.from(
+                  {
+                    length:
+                      Math.max(new Date().getFullYear(), FIRST_DATA_YEAR) -
+                      FIRST_DATA_YEAR +
+                      1,
+                  },
+                  (_, i) => FIRST_DATA_YEAR + i
+                ).map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
               </select>
               <Link
                 href="/forms"

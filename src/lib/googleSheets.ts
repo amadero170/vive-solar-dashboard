@@ -315,10 +315,10 @@ export async function getSucursalData(
     const sheets = google.sheets({ version: "v4", auth });
     const targetYear = year || new Date().getFullYear();
 
-    // Read from "Metas" sheet - incluye columna C para meta 2026
+    // Read from "Metas" sheet: A = Sucursal, una columna de meta por año
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: sheet_id,
-      range: "Metas!A:C",
+      range: "Metas!A:Z",
     });
 
     const rows = response.data.values;
@@ -326,18 +326,26 @@ export async function getSucursalData(
       throw new Error("No data found in Metas sheet");
     }
 
+    // Buscar la columna cuyo encabezado contenga el año (p. ej. "Meta 2027").
+    // Si ningún encabezado lo trae, se usa la convención original:
+    // B = 2025, C = 2026, D = 2027, etc.
+    const headers = rows[0].map((h) => String(h ?? ""));
+    let metaColumn = headers.findIndex(
+      (h, i) => i > 0 && h.includes(String(targetYear))
+    );
+    if (metaColumn === -1) {
+      metaColumn = targetYear - 2025 + 1;
+      console.warn(
+        `Metas: no hay encabezado con el año ${targetYear}; se usa la columna ${metaColumn + 1}`
+      );
+    }
+
     // Skip header row and process data
     const sucursalMap = new Map<string, number>();
 
     rows.slice(1).forEach((row) => {
       const sucursal = row[0] || ""; // Column A - Sucursal
-
-      // Seleccionar la meta según el año
-      // Column B = Meta 2025, Column C = Meta 2026
-      const metaMensual =
-        targetYear === 2026
-          ? parseCurrency(row[2]) // Column C - Meta 2026
-          : parseCurrency(row[1]); // Column B - Meta 2025
+      const metaMensual = parseCurrency(row[metaColumn]);
 
       if (sucursal && metaMensual > 0) {
         sucursalMap.set(sucursal, metaMensual);
